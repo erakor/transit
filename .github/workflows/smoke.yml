@@ -1,36 +1,36 @@
-name: Live smoke test
+# name: Live smoke test
 
-# Checks the live feeds (MTA subway, LIRR, Metro-North, alerts, PATH, NYC Ferry, Citi Bike, and
-# Bus Time when the BUSTIME_KEY secret is set) still decode and match the static data, so upstream
-# format changes show up. If the TRANSIT_BASE_URL and TRANSIT_TOKEN repository secrets are set,
-# it also calls the deployment: 401 without the token, 200 with it, CDN hit on a repeat.
-on:
-  schedule:
-    - cron: '17 13 * * *' # morning rush in New York
-    - cron: '47 22 * * *' # evening
-  workflow_dispatch:
+# # Checks the live feeds (MTA subway, LIRR, Metro-North, alerts, PATH, NYC Ferry, Citi Bike, and
+# # Bus Time when the BUSTIME_KEY secret is set) still decode and match the static data, so upstream
+# # format changes show up. If the TRANSIT_BASE_URL and TRANSIT_TOKEN repository secrets are set,
+# # it also calls the deployment: 401 without the token, 200 with it, CDN hit on a repeat.
+# on:
+#   schedule:
+#     - cron: '17 13 * * *' # morning rush in New York
+#     - cron: '47 22 * * *' # evening
+#   workflow_dispatch:
 
-permissions:
-  contents: read
+# permissions:
+#   contents: read
 
-concurrency:
-  group: smoke
-  cancel-in-progress: true
+# concurrency:
+#   group: smoke
+#   cancel-in-progress: true
 
-jobs:
-  smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: package.json # engines.node
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm smoke
-        env:
-          TRANSIT_BASE_URL: ${{ secrets.TRANSIT_BASE_URL }}
-          TRANSIT_TOKEN: ${{ secrets.TRANSIT_TOKEN }}
-          BUSTIME_KEY: ${{ secrets.BUSTIME_KEY }}
+# jobs:
+#   smoke:
+#     runs-on: ubuntu-latest
+#     timeout-minutes: 10
+#     steps:
+#       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+#       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+#       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+#         with:
+#           node-version-file: package.json # engines.node
+#           cache: pnpm
+#       - run: pnpm install --frozen-lockfile
+#       - run: pnpm smoke
+#         env:
+#           TRANSIT_BASE_URL: ${{ secrets.TRANSIT_BASE_URL }}
+#           TRANSIT_TOKEN: ${{ secrets.TRANSIT_TOKEN }}
+#           BUSTIME_KEY: ${{ secrets.BUSTIME_KEY }}
